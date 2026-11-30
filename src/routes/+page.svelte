@@ -338,9 +338,6 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 
 			<!-- Action Buttons -->
 			<div class="hidden md:flex items-center space-x-2">
-				<a href="https://pakaiwa.web.id/docs/#introduction" class="text-[13px] font-medium text-slate-600 hover:text-slate-900 px-3.5 py-2 rounded-lg hover:bg-slate-50 transition-colors">
-					API Docs
-				</a>
 				<a
 					href="https://wa.me/6281234567890?text=Halo%20PakaiWA,%20saya%20tertarik%20mencoba%20HTTP%20WhatsApp%20Gateway"
 					target="_blank"
