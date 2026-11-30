@@ -28,13 +28,63 @@
 		HelpCircle,
 		Sparkles,
 		QrCode,
-		RefreshCw
+		Globe,
+		RefreshCw,
+		Sun,
+		Moon
 	} from 'lucide-svelte';
+	import { translations } from '../lib/translations';
+	import { onMount } from 'svelte';
 
 	let activeEndpoint = $state<'otp_send' | 'otp_verify' | 'messages' | 'webhooks'>('otp_send');
 	let activeSnippet = $state<'curl' | 'nodejs' | 'python' | 'go'>('curl');
 	let copied = $state(false);
 	let mobileMenuOpen = $state(false);
+	let currentLang = $state<'ID' | 'EN'>('ID');
+	let billingCycle = $state<'monthly' | 'semiAnnual' | 'annual'>('monthly');
+	let isDark = $state(false);
+
+	onMount(() => {
+		if (typeof window !== 'undefined') {
+			const saved = localStorage.getItem('theme');
+			if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+				isDark = true;
+				document.documentElement.classList.add('dark');
+			}
+		}
+	});
+
+	function toggleTheme() {
+		isDark = !isDark;
+		if (typeof document !== 'undefined') {
+			if (isDark) {
+				document.documentElement.classList.add('dark');
+				localStorage.setItem('theme', 'dark');
+			} else {
+				document.documentElement.classList.remove('dark');
+				localStorage.setItem('theme', 'light');
+			}
+		}
+	}
+
+	let t = $derived(translations[currentLang]);
+
+	// Pricing calculation helper
+	const planPrices = {
+		starter: { monthly: 49000, semiAnnual: 264000, annual: 470000 },
+		pro: { monthly: 149000, semiAnnual: 804000, annual: 1430000 },
+		business: { monthly: 299000, semiAnnual: 1614000, annual: 2870000 }
+	};
+
+	function formatRupiah(num: number): string {
+		return 'Rp' + num.toLocaleString('id-ID');
+	}
+
+	function getPeriodSuffix(cycle: 'monthly' | 'semiAnnual' | 'annual', lang: 'ID' | 'EN'): string {
+		if (cycle === 'monthly') return lang === 'ID' ? '/bulan' : '/month';
+		if (cycle === 'semiAnnual') return lang === 'ID' ? '/6 bulan' : '/6 months';
+		return lang === 'ID' ? '/tahun' : '/year';
+	}
 
 	const endpointsData = {
 		otp_send: {
@@ -324,29 +374,60 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 
 			<!-- Desktop Navigation Links -->
 			<div class="hidden lg:flex items-center space-x-1 text-[13.5px] font-medium text-slate-600">
-				<a href="#features" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">Cara Kerja</a>
-				<a href="#use-cases" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">Use Case</a>
-				<a href="#api-reference" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">REST API</a>
+				<a href="#features" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">{t.nav.features}</a>
+				<a href="#use-cases" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">{t.nav.useCases}</a>
+				<a href="#api-reference" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">{t.nav.api}</a>
 				<a href="https://pakaiwa.web.id/docs/#introduction" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5">
-					<span>Dokumentasi</span>
+					<span>{t.nav.docs}</span>
 					<span class="text-[10px] font-mono font-semibold bg-emerald-100 text-[#0D7A55] px-1.5 py-0.5 rounded leading-none">v1</span>
 				</a>
-				<a href="#comparison" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">Keunggulan</a>
-				<a href="#pricing" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">Harga</a>
-				<a href="#faq" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">FAQ</a>
+				<a href="#comparison" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">{t.nav.advantages}</a>
+				<a href="#pricing" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">{t.nav.pricing}</a>
+				<a href="#faq" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">{t.nav.faq}</a>
 			</div>
 
-			<!-- Action Buttons -->
-			<div class="hidden md:flex items-center space-x-2">
+			<!-- Action Buttons & Language Switcher -->
+			<div class="hidden md:flex items-center space-x-3">
+				<!-- Language Switcher ID/EN -->
+				<div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+					<button
+						type="button"
+						onclick={() => currentLang = 'ID'}
+						class={`px-2.5 py-1 rounded-full transition-all ${currentLang === 'ID' ? 'bg-white text-[#0D7A55] shadow-xs' : 'hover:text-slate-900'}`}
+						aria-label="Bahasa Indonesia"
+					>
+						ID
+					</button>
+					<button
+						type="button"
+						onclick={() => currentLang = 'EN'}
+						class={`px-2.5 py-1 rounded-full transition-all ${currentLang === 'EN' ? 'bg-white text-[#0D7A55] shadow-xs' : 'hover:text-slate-900'}`}
+						aria-label="English"
+					>
+						EN
+					</button>
+				</div>
+
 				<a
-					href="https://wa.me/6281234567890?text=Halo%20PakaiWA,%20saya%20tertarik%20mencoba%20HTTP%20WhatsApp%20Gateway"
-					target="_blank"
-					rel="noreferrer"
-					class="inline-flex items-center gap-1.5 rounded-full bg-[#0D7A55] px-4.5 py-2 text-[13px] font-semibold text-white hover:bg-[#0A6242] shadow-xs hover:shadow transition-all"
+					href="https://app.pakaiwa.web.id"
+					class="inline-flex items-center rounded-full bg-[#0D7A55] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#0A6242] shadow-xs hover:shadow transition-all"
 				>
-					<span>Mulai Sekarang</span>
-					<ArrowRight class="w-3.5 h-3.5" />
+					<span>{t.nav.login}</span>
 				</a>
+
+				<!-- Dark Mode Toggle (Sebelah Kanan Login) -->
+				<button
+					type="button"
+					onclick={toggleTheme}
+					class="p-2 rounded-full border border-slate-200/80 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors"
+					aria-label="Toggle Dark Mode"
+				>
+					{#if isDark}
+						<Sun class="w-4 h-4 text-amber-400" />
+					{:else}
+						<Moon class="w-4 h-4 text-slate-600" />
+					{/if}
+				</button>
 			</div>
 
 			<!-- Mobile menu button -->
@@ -370,25 +451,52 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 	<!-- Mobile Dropdown -->
 	{#if mobileMenuOpen}
 		<div class="lg:hidden px-4 pt-2 pb-5 space-y-1 bg-white border-b border-slate-200">
-			<a href="#features" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Cara Kerja</a>
-			<a href="#use-cases" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Use Case</a>
-			<a href="#api-reference" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">REST API</a>
+			<a href="#features" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">{t.nav.features}</a>
+			<a href="#use-cases" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">{t.nav.useCases}</a>
+			<a href="#api-reference" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">{t.nav.api}</a>
 			<a href="https://pakaiwa.web.id/docs/#introduction" onclick={() => mobileMenuOpen = false} class="flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">
-				<span>Dokumentasi</span>
+				<span>{t.nav.docs}</span>
 				<span class="text-[10px] font-mono font-semibold bg-emerald-100 text-[#0D7A55] px-1.5 py-0.5 rounded">v1</span>
 			</a>
-			<a href="#comparison" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Keunggulan</a>
-			<a href="#pricing" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Harga</a>
-			<a href="#faq" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">FAQ</a>
-			<div class="pt-2">
+			<a href="#comparison" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">{t.nav.advantages}</a>
+			<a href="#pricing" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">{t.nav.pricing}</a>
+			<a href="#faq" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">{t.nav.faq}</a>
+			<div class="pt-2 flex items-center gap-2">
+				<!-- Language Switcher ID/EN (Mobile) -->
+				<div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/80 text-[11.5px] font-semibold text-slate-600 shrink-0">
+					<button
+						type="button"
+						onclick={() => currentLang = 'ID'}
+						class={`px-3 py-1.5 rounded-full transition-all ${currentLang === 'ID' ? 'bg-white text-[#0D7A55] shadow-xs' : 'hover:text-slate-900'}`}
+					>
+						ID
+					</button>
+					<button
+						type="button"
+						onclick={() => currentLang = 'EN'}
+						class={`px-3 py-1.5 rounded-full transition-all ${currentLang === 'EN' ? 'bg-white text-[#0D7A55] shadow-xs' : 'hover:text-slate-900'}`}
+					>
+						EN
+					</button>
+				</div>
 				<a
-					href="https://wa.me/6281234567890?text=Halo%20PakaiWA"
-					target="_blank"
-					rel="noreferrer"
-					class="block w-full text-center py-2.5 rounded-full font-semibold bg-[#0D7A55] text-white text-[13.5px]"
+					href="https://app.pakaiwa.web.id"
+					class="block flex-1 text-center py-2 rounded-full font-semibold bg-[#0D7A55] text-white text-[13.5px]"
 				>
-					Mulai Sekarang
+					Login
 				</a>
+				<button
+					type="button"
+					onclick={toggleTheme}
+					class="p-2 rounded-full border border-slate-200 bg-slate-50 text-slate-600 shrink-0"
+					aria-label="Toggle Dark Mode"
+				>
+					{#if isDark}
+						<Sun class="w-4 h-4 text-amber-400" />
+					{:else}
+						<Moon class="w-4 h-4 text-slate-600" />
+					{/if}
+				</button>
 			</div>
 		</div>
 	{/if}
@@ -400,13 +508,13 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 		<div class="max-w-3xl mx-auto text-center">
 			<!-- Main Heading -->
 			<h1 class="font-extrabold text-[2.35rem] sm:text-[3.25rem] lg:text-[3.75rem] tracking-[-0.035em] leading-[1.08] text-[#111827] mb-6">
-				HTTP WhatsApp API Gateway <br class="hidden sm:inline" />
-				<span class="text-[#0D7A55]">Mulai Rp49rb/bulan</span>
+				{t.hero.title1} <br class="hidden sm:inline" />
+				<span class="text-[#0D7A55]">{t.hero.titlePrice}</span>
 			</h1>
 
 			<!-- Subtitle -->
 			<p class="text-[1.05rem] sm:text-[1.15rem] text-[#6B7280] leading-relaxed mb-8 max-w-2xl mx-auto">
-				Solusi kirim pesan notifikasi transaksional &amp; OTP WhatsApp instan lewat REST API. Cukup scan QR dengan nomor sendiri, bebas biaya per pesan, dan tanpa ribet kelola sesi server.
+				{t.hero.subtitle}
 			</p>
 
 			<!-- Action Buttons -->
@@ -415,10 +523,9 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					href="https://wa.me/6281234567890?text=Halo%20PakaiWA,%20saya%20ingin%20mencoba%20WhatsApp%20Gateway"
 					target="_blank"
 					rel="noreferrer"
-					class="inline-flex items-center gap-2 rounded-full bg-[#0D7A55] px-7 h-[48px] text-[15px] font-semibold text-white hover:bg-[#0A6242] shadow-sm transition-all"
+					class="inline-flex items-center justify-center rounded-full bg-[#0D7A55] px-7 h-[48px] text-[15px] font-semibold text-white hover:bg-[#0A6242] shadow-sm transition-all"
 				>
 					Coba Sekarang
-					<ArrowRight class="w-4 h-4" />
 				</a>
 				<a
 					href="#pricing"
@@ -432,15 +539,15 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 			<div class="mt-14 pt-10 border-t border-black/[0.08] grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
 				<div>
 					<div class="text-3xl font-extrabold text-[#0D7A55] tracking-tight">Rp 0</div>
-					<div class="text-xs text-[#6B7280] mt-1 font-medium">Biaya Per Pesan (Pakai Kuota Sendiri)</div>
+					<div class="text-xs text-[#6B7280] mt-1 font-medium">{t.hero.highlight1}</div>
 				</div>
 				<div>
 					<div class="text-3xl font-extrabold text-[#0D7A55] tracking-tight">&lt; 1.2s</div>
-					<div class="text-xs text-[#6B7280] mt-1 font-medium">Latensi Pengiriman Prioritas OTP</div>
+					<div class="text-xs text-[#6B7280] mt-1 font-medium">{t.hero.highlight2}</div>
 				</div>
 				<div>
 					<div class="text-3xl font-extrabold text-[#0D7A55] tracking-tight">Auto</div>
-					<div class="text-xs text-[#6B7280] mt-1 font-medium">Auto-Reconnect Sesi Cloud</div>
+					<div class="text-xs text-[#6B7280] mt-1 font-medium">{t.hero.highlight3}</div>
 				</div>
 				<div>
 					<div class="text-3xl font-extrabold text-[#0D7A55] tracking-tight">99.9%</div>
@@ -455,53 +562,53 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 <section id="features" class="py-16 md:py-24 bg-[#FAFAFB] border-b border-black/[0.06] scroll-mt-16">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="text-center max-w-2xl mx-auto mb-12">
-			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">Mudah &amp; Cepat</span>
+			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">{t.features.badge}</span>
 			<h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 tracking-tight">
-				Mulai dalam 3 Langkah Mudah
+				{t.features.title}
 			</h2>
 			<p class="text-sm text-[#6B7280] mt-2">
-				Automasi pesan WhatsApp dari server aplikasi Anda tanpa harus setup Chrome headless atau library rumit.
+				{t.features.desc}
 			</p>
 		</div>
 
 		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 			<div class="p-8 rounded-[22px] bg-white border border-black/[0.06] shadow-sm">
 				<span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#ECF7F2] text-[#0D7A55] text-sm font-bold mb-4">1</span>
-				<h3 class="font-bold text-lg text-[#111827] mb-2">Daftar &amp; Dapatkan API Key</h3>
+				<h3 class="font-bold text-lg text-[#111827] mb-2">{t.features.cards[0].title}</h3>
 				<p class="text-sm text-[#6B7280] leading-relaxed">
-					Buat akun di PakaiWA dan generate Bearer API Key Anda secara instan dari dashboard.
+					{t.features.cards[0].desc}
 				</p>
 			</div>
 
 			<div class="p-8 rounded-[22px] bg-white border border-black/[0.06] shadow-sm">
 				<span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#ECF7F2] text-[#0D7A55] text-sm font-bold mb-4">2</span>
-				<h3 class="font-bold text-lg text-[#111827] mb-2">Scan QR WhatsApp</h3>
+				<h3 class="font-bold text-lg text-[#111827] mb-2">{t.features.cards[1].title}</h3>
 				<p class="text-sm text-[#6B7280] leading-relaxed">
-					Scan QR code langsung dari aplikasi WhatsApp di HP Anda seperti menghubungkan WhatsApp Web biasa. Selesai dalam 30 detik!
+					{t.features.cards[1].desc}
 				</p>
 			</div>
 
 			<div class="p-8 rounded-[22px] bg-white border border-black/[0.06] shadow-sm">
 				<span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#ECF7F2] text-[#0D7A55] text-sm font-bold mb-4">3</span>
-				<h3 class="font-bold text-lg text-[#111827] mb-2">Panggil HTTP REST API</h3>
+				<h3 class="font-bold text-lg text-[#111827] mb-2">{t.features.cards[2].title}</h3>
 				<p class="text-sm text-[#6B7280] leading-relaxed">
-					Kirim pesan, OTP, atau terima balasan chat lewat webhook menggunakan bahasa pemrograman favorit Anda.
+					{t.features.cards[2].desc}
 				</p>
 			</div>
 		</div>
 	</div>
 </section>
 
-<!-- Use Cases Section (Cocok untuk Berbagai Kebutuhan Bisnis) -->
+<!-- Use Cases Section ({t.useCases.title}) -->
 <section id="use-cases" class="py-16 md:py-24 bg-white border-b border-black/[0.06]">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="text-center max-w-2xl mx-auto mb-14">
-			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">Solusi Teruji</span>
+			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">{t.useCases.badge}</span>
 			<h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 tracking-tight">
-				Cocok untuk Berbagai Kebutuhan Bisnis
+				{t.useCases.title}
 			</h2>
 			<p class="text-sm text-[#6B7280] mt-2">
-				Tingkatkan kecepatan verifikasi pelanggan dan automasi sistem internal dengan REST API yang andal.
+				{t.useCases.desc}
 			</p>
 		</div>
 
@@ -510,9 +617,9 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 				<div class="w-10 h-10 rounded-xl bg-[#ECF7F2] text-[#0D7A55] flex items-center justify-center mb-4 font-bold">
 					<KeyRound class="w-5 h-5" />
 				</div>
-				<h3 class="font-bold text-base text-[#111827] mb-2">OTP &amp; Verifikasi Akun</h3>
+				<h3 class="font-bold text-base text-[#111827] mb-2">{t.useCases.items[0].title}</h3>
 				<p class="text-xs text-[#6B7280] leading-relaxed">
-					Kirim kode OTP login, registrasi, atau reset password dengan latensi sub-detik dan rate limiting proteksi bot fraud.
+					{t.useCases.items[0].desc}
 				</p>
 			</div>
 
@@ -520,9 +627,9 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 				<div class="w-10 h-10 rounded-xl bg-[#ECF7F2] text-[#0D7A55] flex items-center justify-center mb-4 font-bold">
 					<FileText class="w-5 h-5" />
 				</div>
-				<h3 class="font-bold text-base text-[#111827] mb-2">Notifikasi Transaksi</h3>
+				<h3 class="font-bold text-base text-[#111827] mb-2">{t.useCases.items[1].title}</h3>
 				<p class="text-xs text-[#6B7280] leading-relaxed">
-					Kirim bukti transaksi otomatis, reminder tagihan, resi pengiriman, hingga file invoice PDF langsung ke chat pembeli.
+					{t.useCases.items[1].desc}
 				</p>
 			</div>
 
@@ -530,9 +637,9 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 				<div class="w-10 h-10 rounded-xl bg-[#ECF7F2] text-[#0D7A55] flex items-center justify-center mb-4 font-bold">
 					<Users class="w-5 h-5" />
 				</div>
-				<h3 class="font-bold text-base text-[#111827] mb-2">Customer Service &amp; Alert</h3>
+				<h3 class="font-bold text-base text-[#111827] mb-2">{t.useCases.items[2].title}</h3>
 				<p class="text-xs text-[#6B7280] leading-relaxed">
-					Kirim alert server internal ke grup WhatsApp atau hubungkan chatbot buatan Anda sendiri via webhook dua arah.
+					{t.useCases.items[2].desc}
 				</p>
 			</div>
 
@@ -540,25 +647,25 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 				<div class="w-10 h-10 rounded-xl bg-[#ECF7F2] text-[#0D7A55] flex items-center justify-center mb-4 font-bold">
 					<Send class="w-5 h-5" />
 				</div>
-				<h3 class="font-bold text-base text-[#111827] mb-2">Pengingat &amp; Broadcast</h3>
+				<h3 class="font-bold text-base text-[#111827] mb-2">{t.useCases.items[3].title}</h3>
 				<p class="text-xs text-[#6B7280] leading-relaxed">
-					Kirim pengingat jadwal, informasi keanggotaan, atau broadcast pesan dengan fitur delay otomatis (smart pacing) anti-ban.
+					{t.useCases.items[3].desc}
 				</p>
 			</div>
 		</div>
 	</div>
 </section>
 
-<!-- Interactive API Code Showcase (Kirim Pesan WhatsApp dalam 3 Baris Kode) -->
+<!-- Interactive API Code Showcase ({t.apiSection.title}) -->
 <section id="api-reference" class="py-16 md:py-24 bg-[#FAFAFB] border-b border-black/[0.06]">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="text-center max-w-3xl mx-auto mb-10">
-			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">Dibangun untuk Developer</span>
+			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">{t.apiSection.badge}</span>
 			<h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 tracking-tight">
-				Kirim Pesan WhatsApp dalam 3 Baris Kode
+				{t.apiSection.title}
 			</h2>
 			<p class="text-sm text-[#6B7280] mt-2">
-				REST API standar dengan autentikasi Bearer token, respon JSON terstruktur, dan dukungan berbagai bahasa pemrograman.
+				{t.apiSection.desc}
 			</p>
 		</div>
 
@@ -655,7 +762,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 								<span class="text-[#10B981]">Tersalin</span>
 							{:else}
 								<Copy class="w-3.5 h-3.5" />
-								<span>Salin</span>
+								<span>{t.apiSection.copyCode}</span>
 							{/if}
 						</button>
 					</div>
@@ -679,12 +786,12 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 <section id="comparison" class="py-16 md:py-24 bg-white border-b border-black/[0.06]">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="text-center max-w-2xl mx-auto mb-12">
-			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">Transparan &amp; Efisien</span>
+			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">{t.comparison.badge}</span>
 			<h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 tracking-tight">
-				Kenapa Memilih PakaiWA?
+				{t.comparison.title}
 			</h2>
 			<p class="text-sm text-[#6B7280] mt-2">
-				Perbandingan langsung antara HTTP Gateway PakaiWA dengan setup server mandiri atau BSP mahal.
+				{t.comparison.desc}
 			</p>
 		</div>
 
@@ -692,43 +799,21 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 			<table class="w-full text-sm text-left border-collapse">
 				<thead>
 					<tr class="border-b border-black/[0.08] bg-[#F9FAFB] text-xs font-bold uppercase tracking-wider text-[#374151]">
-						<th class="px-6 py-4">Fitur &amp; Kriteria</th>
-						<th class="px-6 py-4 text-[#0D7A55] bg-[#ECF7F2]/60">PakaiWA Gateway</th>
-						<th class="px-6 py-4 text-[#6B7280]">Setup VPS Mandiri (Self-Hosted)</th>
-						<th class="px-6 py-4 text-[#6B7280]">Official BSP / Cloud API</th>
+						<th class="px-6 py-4">{t.comparison.table.colFeature}</th>
+						<th class="px-6 py-4 text-[#0D7A55] bg-[#ECF7F2]/60">{t.comparison.table.colPakaiwa}</th>
+						<th class="px-6 py-4 text-[#6B7280]">{t.comparison.table.colSelfhosted}</th>
+						<th class="px-6 py-4 text-[#6B7280]">{t.comparison.table.colSms}</th>
 					</tr>
 				</thead>
 				<tbody class="divide-y divide-black/[0.06] text-xs sm:text-sm">
-					<tr>
-						<td class="px-6 py-4 font-semibold text-[#111827]">Biaya Per Pesan</td>
-						<td class="px-6 py-4 font-bold text-[#0D7A55] bg-[#ECF7F2]/40">Rp 0 (Unlimited Transaksional)</td>
-						<td class="px-6 py-4 text-[#374151]">Rp 0 (Namun repot maintain)</td>
-						<td class="px-6 py-4 text-[#EF4444]">Rp 400 – Rp 800 per pesan (Mahal)</td>
-					</tr>
-					<tr>
-						<td class="px-6 py-4 font-semibold text-[#111827]">Kemudahan Setup</td>
-						<td class="px-6 py-4 font-bold text-[#0D7A55] bg-[#ECF7F2]/40">Scan QR Langsung Konek (1 Menit)</td>
-						<td class="px-6 py-4 text-[#EF4444]">Rumit (Setup Docker, Node, Chrome)</td>
-						<td class="px-6 py-4 text-[#EF4444]">Verifikasi Facebook Business rumit</td>
-					</tr>
-					<tr>
-						<td class="px-6 py-4 font-semibold text-[#111827]">Proteksi Sesi &amp; Auto-Reconnect</td>
-						<td class="px-6 py-4 font-bold text-[#0D7A55] bg-[#ECF7F2]/40">Otomatis di Cloud Cluster Terisolasi</td>
-						<td class="px-6 py-4 text-[#EF4444]">Sering terputus / butuh restart manual</td>
-						<td class="px-6 py-4 text-[#0D7A55]">Otomatis</td>
-					</tr>
-					<tr>
-						<td class="px-6 py-4 font-semibold text-[#111827]">Smart Pacing Anti-Ban</td>
-						<td class="px-6 py-4 font-bold text-[#0D7A55] bg-[#ECF7F2]/40">Tersedia (Rate Limiter Algoritmik)</td>
-						<td class="px-6 py-4 text-[#EF4444]">Harus buat algoritma sendiri</td>
-						<td class="px-6 py-4 text-[#374151]">Tidak perlu</td>
-					</tr>
-					<tr>
-						<td class="px-6 py-4 font-semibold text-[#111827]">Dedicated OTP Priority Queue</td>
-						<td class="px-6 py-4 font-bold text-[#0D7A55] bg-[#ECF7F2]/40">Ya (Redis Queue &lt; 1.2 Detik)</td>
-						<td class="px-6 py-4 text-[#6B7280]">Tergantung spek VPS</td>
-						<td class="px-6 py-4 text-[#0D7A55]">Ya (Template khusus)</td>
-					</tr>
+					{#each t.comparison.table.rows as row}
+						<tr>
+							<td class="px-6 py-4 font-semibold text-[#111827]">{row.feature}</td>
+							<td class="px-6 py-4 font-bold text-[#0D7A55] bg-[#ECF7F2]/40">{row.pakaiwa}</td>
+							<td class="px-6 py-4 text-[#374151]">{row.selfhosted}</td>
+							<td class="px-6 py-4 text-[#4B5563]">{row.sms}</td>
+						</tr>
+					{/each}
 				</tbody>
 			</table>
 		</div>
@@ -738,50 +823,83 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 <!-- Pricing Section -->
 <section id="pricing" class="py-16 md:py-24 bg-white border-b border-black/[0.06]">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="text-center max-w-2xl mx-auto mb-12">
-			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">Harga Terjangkau</span>
+		<div class="text-center max-w-2xl mx-auto mb-10">
+			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">{t.pricing.badge}</span>
 			<h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 tracking-tight">
-				Langganan Flat Bulanan, Tanpa Biaya Per Pesan
+				{t.pricing.title}
 			</h2>
 			<p class="text-sm text-[#6B7280] mt-2">
-				Semua paket termasuk akses REST API lengkap, webhooks realtime, dan auto-reconnect.
+				{t.pricing.desc}
 			</p>
+
+			<!-- Billing Cycle Toggle (Bulanan, 6 Bulan, Tahunan) -->
+			<div class="mt-7 inline-flex items-center p-1 rounded-full bg-slate-100 border border-slate-200/80 text-xs font-semibold">
+				<button
+					type="button"
+					onclick={() => billingCycle = 'monthly'}
+					class={`px-4 py-2 rounded-full transition-all ${billingCycle === 'monthly' ? 'bg-white text-[#0D7A55] shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+				>
+					{t.pricing.billingCycles.monthly}
+				</button>
+
+				<button
+					type="button"
+					onclick={() => billingCycle = 'semiAnnual'}
+					class={`px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${billingCycle === 'semiAnnual' ? 'bg-white text-[#0D7A55] shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+				>
+					<span>{t.pricing.billingCycles.semiAnnual}</span>
+					<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#0D7A55] leading-none">
+						{t.pricing.billingCycles.save10}
+					</span>
+				</button>
+
+				<button
+					type="button"
+					onclick={() => billingCycle = 'annual'}
+					class={`px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${billingCycle === 'annual' ? 'bg-white text-[#0D7A55] shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+				>
+					<span>{t.pricing.billingCycles.annual}</span>
+					<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#0D7A55] text-white leading-none">
+						{t.pricing.billingCycles.save20}
+					</span>
+				</button>
+			</div>
 		</div>
 
 		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-7xl mx-auto">
-			<!-- FREE TIER -->
+			<!-- {t.pricing.freeTier.title} -->
 			<div class="rounded-[22px] bg-white border border-black/[0.08] p-6 flex flex-col justify-between shadow-sm">
 				<div>
 					<div class="flex items-center justify-between mb-1">
-						<h3 class="font-bold text-lg text-[#111827]">FREE TIER</h3>
-						<span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">Gratis</span>
+						<h3 class="font-bold text-lg text-[#111827]">{t.pricing.freeTier.title}</h3>
+						<span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">{t.pricing.freeTier.tag}</span>
 					</div>
-					<p class="text-xs text-[#6B7280] mb-4">Uji coba developer &amp; integrasi lokal</p>
+					<p class="text-xs text-[#6B7280] mb-4">{t.pricing.freeTier.sub}</p>
 					<div class="mb-6">
-						<span class="text-3xl font-extrabold text-[#111827]">Rp0</span>
-						<span class="text-xs text-[#6B7280]">/selamanya</span>
+						<span class="text-3xl font-extrabold text-[#111827]">{t.pricing.freeTier.price}</span>
+						<span class="text-xs text-[#6B7280]">{t.pricing.freeTier.period}</span>
 					</div>
 
 					<div class="space-y-3 text-xs text-[#374151]">
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span class="font-semibold text-[#111827]">100 Pesan / hari</span>
+							<span class="font-semibold text-[#111827]">{t.pricing.freeTier.f1}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>1 Nomor WhatsApp</span>
+							<span>{t.pricing.freeTier.f2}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Akses REST API &amp; Webhook</span>
+							<span>{t.pricing.freeTier.f3}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Auto-Reconnect Sesi</span>
+							<span>{t.pricing.freeTier.f4}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Dukungan Komunitas Discord</span>
+							<span>{t.pricing.freeTier.f5}</span>
 						</div>
 					</div>
 				</div>
@@ -792,40 +910,40 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					rel="noreferrer"
 					class="mt-8 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-[#FAFAFB] border border-black/[0.08] text-[#111827] hover:bg-slate-100 h-11 px-5 transition-colors"
 				>
-					Mulai Gratis
+					{t.pricing.freeTier.btn}
 				</a>
 			</div>
 
-			<!-- STARTER PLAN -->
+			<!-- {t.pricing.starter.title} PLAN -->
 			<div class="rounded-[22px] bg-white border border-black/[0.08] p-6 flex flex-col justify-between shadow-sm">
 				<div>
-					<h3 class="font-bold text-lg text-[#111827] mb-1">STARTER</h3>
-					<p class="text-xs text-[#6B7280] mb-4">Untuk startup &amp; pengujian awal</p>
+					<h3 class="font-bold text-lg text-[#111827] mb-1">{t.pricing.starter.title}</h3>
+					<p class="text-xs text-[#6B7280] mb-4">{t.pricing.starter.sub}</p>
 					<div class="mb-6">
-						<span class="text-3xl font-extrabold text-[#111827]">Rp49.000</span>
-						<span class="text-xs text-[#6B7280]">/bulan</span>
+						<span class="text-3xl font-extrabold text-[#111827]">{formatRupiah(planPrices.starter[billingCycle])}</span>
+						<span class="text-xs text-[#6B7280]">{getPeriodSuffix(billingCycle, currentLang)}</span>
 					</div>
 
 					<div class="space-y-3 text-xs text-[#374151]">
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span class="font-semibold text-[#111827]">500 Pesan / hari</span>
+							<span class="font-semibold text-[#111827]">{t.pricing.starter.f1}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>2 Nomor / Device WhatsApp berbeda</span>
+							<span>{t.pricing.starter.f2}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Akses REST API &amp; Webhook</span>
+							<span>{t.pricing.freeTier.f3}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Dedicated OTP Engine</span>
+							<span>{t.pricing.starter.f4}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Auto-Reconnect Sesi</span>
+							<span>{t.pricing.freeTier.f4}</span>
 						</div>
 					</div>
 				</div>
@@ -836,43 +954,43 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					rel="noreferrer"
 					class="mt-8 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-[#ECF7F2] text-[#0D7A55] hover:bg-[#D2EDE0] h-11 px-5 transition-colors"
 				>
-					Pilih STARTER
+					{t.pricing.starter.btn}
 				</a>
 			</div>
 
-			<!-- PRO PLAN -->
+			<!-- {t.pricing.pro.title} PLAN -->
 			<div class="rounded-[22px] bg-white ring-2 ring-[#0D7A55] p-6 flex flex-col justify-between shadow-md relative">
 				<span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#0D7A55] text-white text-[11px] font-bold uppercase tracking-wider">
-					Paling Populer
+					{t.pricing.pro.badge}
 				</span>
 				<div>
-					<h3 class="font-bold text-lg text-[#111827] mb-1">PRO</h3>
-					<p class="text-xs text-[#6B7280] mb-4">Untuk bisnis &amp; SaaS aktif</p>
+					<h3 class="font-bold text-lg text-[#111827] mb-1">{t.pricing.pro.title}</h3>
+					<p class="text-xs text-[#6B7280] mb-4">{t.pricing.pro.sub}</p>
 					<div class="mb-6">
-						<span class="text-3xl font-extrabold text-[#111827]">Rp149.000</span>
-						<span class="text-xs text-[#6B7280]">/bulan</span>
+						<span class="text-3xl font-extrabold text-[#111827]">{formatRupiah(planPrices.pro[billingCycle])}</span>
+						<span class="text-xs text-[#6B7280]">{getPeriodSuffix(billingCycle, currentLang)}</span>
 					</div>
 
 					<div class="space-y-3 text-xs text-[#374151]">
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span class="font-semibold text-[#111827]">Unlimited Pesan Transaksional*</span>
+							<span class="font-semibold text-[#111827]">{t.pricing.pro.f1}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Prioritas Antrean OTP &lt; 1.2 detik</span>
+							<span>{t.pricing.pro.f2}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Webhook Forwarding + Auto-Retry</span>
+							<span>{t.pricing.pro.f3}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Smart Anti-Ban Rate Limiter</span>
+							<span>{t.pricing.pro.f4}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Customer Support WhatsApp 1-on-1</span>
+							<span>{t.pricing.pro.f5}</span>
 						</div>
 					</div>
 				</div>
@@ -883,40 +1001,40 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					rel="noreferrer"
 					class="mt-8 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-[#0D7A55] text-white hover:bg-[#0A6242] h-11 px-5 shadow-sm transition-colors"
 				>
-					Pilih PRO
+					{t.pricing.pro.btn}
 				</a>
 			</div>
 
-			<!-- BUSINESS PLAN -->
+			<!-- {t.pricing.business.title} PLAN -->
 			<div class="rounded-[22px] bg-white border border-black/[0.08] p-6 flex flex-col justify-between shadow-sm">
 				<div>
-					<h3 class="font-bold text-lg text-[#111827] mb-1">BUSINESS</h3>
-					<p class="text-xs text-[#6B7280] mb-4">Untuk enterprise &amp; trafik tinggi</p>
+					<h3 class="font-bold text-lg text-[#111827] mb-1">{t.pricing.business.title}</h3>
+					<p class="text-xs text-[#6B7280] mb-4">{t.pricing.business.sub}</p>
 					<div class="mb-6">
-						<span class="text-3xl font-extrabold text-[#111827]">Rp299.000</span>
-						<span class="text-xs text-[#6B7280]">/bulan</span>
+						<span class="text-3xl font-extrabold text-[#111827]">{formatRupiah(planPrices.business[billingCycle])}</span>
+						<span class="text-xs text-[#6B7280]">{getPeriodSuffix(billingCycle, currentLang)}</span>
 					</div>
 
 					<div class="space-y-3 text-xs text-[#374151]">
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Semua Fitur di Paket PRO</span>
+							<span>{t.pricing.business.f1}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Dedicated Worker Cluster</span>
+							<span>{t.pricing.business.f2}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Garansi SLA Uptime 99.95%</span>
+							<span>{t.pricing.business.f3}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Multi Nomor &amp; Custom RPS</span>
+							<span>{t.pricing.business.f4}</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Technical Account Manager 24/7</span>
+							<span>{t.pricing.business.f5}</span>
 						</div>
 					</div>
 				</div>
@@ -927,13 +1045,13 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					rel="noreferrer"
 					class="mt-8 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-[#ECF7F2] text-[#0D7A55] hover:bg-[#D2EDE0] h-11 px-5 transition-colors"
 				>
-					Pilih BUSINESS
+					{t.pricing.business.btn}
 				</a>
 			</div>
 		</div>
 
 		<p class="text-xs text-[#6B7280] text-center mt-8 max-w-2xl mx-auto leading-relaxed">
-			*PakaiWA menerapkan prinsip Fair Usage Policy (FUP) untuk menjaga keandalan antrean dan melindungi nomor Anda dari pelaporan spam berlebihan.
+			{t.pricing.fupNote}
 		</p>
 	</div>
 </section>
@@ -942,47 +1060,35 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 <section id="faq" class="py-16 md:py-24 bg-[#FAFAFB] border-b border-black/[0.06]">
 	<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="text-center mb-12">
-			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">Pusat Informasi</span>
+			<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">{t.faq.badge}</span>
 			<h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 tracking-tight">
-				Pertanyaan yang Sering Ditanyakan
+				{t.faq.title}
 			</h2>
-			<p class="text-sm text-[#6B7280] mt-2">Semua hal yang perlu Anda ketahui tentang PakaiWA Gateway.</p>
+			<p class="text-sm text-[#6B7280] mt-2">{t.faq.desc}</p>
 		</div>
 
 		<div class="space-y-4">
-			<div class="p-6 rounded-[18px] bg-white border border-black/[0.06] shadow-sm">
-				<h3 class="text-base font-bold text-[#111827]">Bagaimana cara kerja koneksi nomor WhatsApp di PakaiWA?</h3>
-				<p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-					Sangat praktis! Anda cukup login ke dashboard PakaiWA, buka menu perangkat, lalu scan QR Code menggunakan aplikasi WhatsApp resmi di ponsel Anda (seperti menyambungkan WhatsApp Web/Multi-Device). Worker kami di cloud cluster akan menjaga koneksi sesi Anda tetap aktif.
-				</p>
-			</div>
-
-			<div class="p-6 rounded-[18px] bg-white border border-black/[0.06] shadow-sm">
-				<h3 class="text-base font-bold text-[#111827]">Apakah ada risiko nomor terblokir (*banned*)?</h3>
-				<p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-					Untuk pesan transaksional (seperti kode OTP, konfirmasi pesanan, struk belanja yang memang diminta oleh penerima), risiko sangat minim. PakaiWA juga melengkapi antrean dengan <em>smart pacing rate limiter</em> dan <em>jitter delay</em> otomatis. Kami melarang keras penggunaan layanan untuk broadcast spam ke nomor acak tanpa izin.
-				</p>
-			</div>
-
-			<div class="p-6 rounded-[18px] bg-white border border-black/[0.06] shadow-sm">
-				<h3 class="text-base font-bold text-[#111827]">Apakah server saya harus aktif terus untuk menerima balasan chat?</h3>
-				<p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-					Tidak perlu khawatir. Jika server Anda sempat mengalami kendala jaringan, worker webhook PakaiWA memiliki fitur <strong>auto-retry</strong> dengan algoritma <em>exponential backoff</em> sehingga event pesan masuk tidak langsung hilang.
-				</p>
-			</div>
+			{#each t.faq.items as item}
+				<div class="p-6 rounded-[18px] bg-white border border-black/[0.06] shadow-sm">
+					<h3 class="text-base font-bold text-[#111827]">{item.q}</h3>
+					<p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
+						{item.a}
+					</p>
+				</div>
+			{/each}
 		</div>
 	</div>
 </section>
 
-<!-- Call to Action Banner (Siap Otomasi Pesan WhatsApp Anda?) -->
+<!-- Call to Action Banner ({t.cta.title}) -->
 <section class="py-16 md:py-20 bg-white">
 	<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="p-8 sm:p-12 rounded-[24px] bg-[#ECF7F2] border border-[#D2EDE0] text-center">
 			<h2 class="text-2xl sm:text-3xl font-extrabold text-[#0D7A55] tracking-tight">
-				Siap Otomasi Pesan WhatsApp Anda?
+				{t.cta.title}
 			</h2>
 			<p class="text-sm sm:text-base text-[#374151] mt-3 max-w-xl mx-auto leading-relaxed">
-				Tinggalkan setup server headless yang rumit dan mudah putus. Gunakan PakaiWA Gateway sekarang juga &mdash; cukup scan QR dan kirim pesan via REST API dalam hitungan menit.
+				{t.cta.desc}
 			</p>
 			<div class="mt-8 flex flex-wrap gap-3 justify-center">
 				<a
@@ -991,14 +1097,14 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					rel="noreferrer"
 					class="inline-flex items-center gap-2 rounded-full bg-[#0D7A55] px-8 h-[46px] text-sm font-semibold text-white hover:bg-[#0A6242] shadow-sm transition-all"
 				>
-					Mulai Sekarang &mdash; Mulai Rp49rb
+					{t.cta.btnPrimary}
 					<ArrowRight class="w-4 h-4" />
 				</a>
 				<a
 					href="https://pakaiwa.web.id/docs/#introduction"
 					class="inline-flex items-center gap-2 rounded-full border border-black/[0.15] bg-white px-7 h-[46px] text-sm font-semibold text-[#111827] hover:bg-[#F3F4F6] transition-colors"
 				>
-					Pelajari Dokumentasi API
+					{t.cta.btnDocs}
 				</a>
 			</div>
 		</div>
@@ -1008,39 +1114,86 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 <!-- Footer -->
 <footer class="bg-white border-t border-black/[0.08] py-12 text-[#6B7280] text-xs">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-			<div class="space-y-3">
+		<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 mb-8">
+			<div class="space-y-3 sm:col-span-2 md:col-span-1">
 				<div class="flex items-center gap-2.5">
 					<img src="/logo.png" alt="PakaiWA Logo" class="w-7 h-7 rounded-lg object-cover shadow-sm" />
 					<span class="text-base font-extrabold text-[#111827]">Pakai<span class="text-[#0D7A55]">WA</span></span>
 				</div>
 				<p class="text-xs leading-relaxed text-[#6B7280]">
-					Developer-first HTTP WhatsApp Gateway &bull; High-throughput &amp; low-latency OTP delivery service untuk bisnis dan developer Indonesia.
+					{t.footer.desc}
 				</p>
 			</div>
 
 			<div>
-				<h4 class="text-[13px] font-semibold text-[#111827] mb-3">Produk</h4>
+				<h4 class="text-[13px] font-semibold text-[#111827] mb-3">{t.footer.productsTitle}</h4>
 				<ul class="flex flex-col gap-2">
-					<li><a href="#features" class="hover:text-[#0D7A55] transition-colors">HTTP WhatsApp Gateway</a></li>
-					<li><a href="#use-cases" class="hover:text-[#0D7A55] transition-colors">One-Time Password (OTP)</a></li>
-					<li><a href="#features" class="hover:text-[#0D7A55] transition-colors">Auto-Reconnect Sesi</a></li>
-					<li><a href="#pricing" class="hover:text-[#0D7A55] transition-colors">Paket &amp; Harga</a></li>
+					<li><a href="#features" class="hover:text-[#0D7A55] transition-colors">{t.footer.prod1}</a></li>
+					<li><a href="#use-cases" class="hover:text-[#0D7A55] transition-colors">{t.footer.prod2}</a></li>
+					<li><a href="#features" class="hover:text-[#0D7A55] transition-colors">{t.footer.prod3}</a></li>
+					<li><a href="#pricing" class="hover:text-[#0D7A55] transition-colors">{t.footer.prod4}</a></li>
 				</ul>
 			</div>
 
 			<div>
-				<h4 class="text-[13px] font-semibold text-[#111827] mb-3">Developer &amp; Legal</h4>
+				<h4 class="text-[13px] font-semibold text-[#111827] mb-3">{t.footer.communityTitle}</h4>
 				<ul class="flex flex-col gap-2">
-					<li><a href="https://pakaiwa.web.id/docs/#introduction" class="hover:text-[#0D7A55] transition-colors font-medium text-[#0D7A55]">Dokumentasi REST API</a></li>
-					<li><a href="/privacy" class="hover:text-[#0D7A55] transition-colors">Kebijakan Privasi</a></li>
-					<li><a href="/terms" class="hover:text-[#0D7A55] transition-colors">Syarat &amp; Ketentuan</a></li>
-					<li><a href="/anti-spam" class="hover:text-[#0D7A55] transition-colors">Kebijakan Anti-Spam</a></li>
+					<li>
+						<a
+							href="https://github.com/orgs/PakaiWA/discussions"
+							target="_blank"
+							rel="noreferrer"
+							class="hover:text-[#0D7A55] transition-colors inline-flex items-center gap-1 font-medium text-[#0D7A55]"
+						>
+							<span>{t.footer.disOverview}</span>
+							<ExternalLink class="w-3 h-3" />
+						</a>
+					</li>
+					<li>
+						<a
+							href="https://github.com/orgs/PakaiWA/discussions/categories/announcements"
+							target="_blank"
+							rel="noreferrer"
+							class="hover:text-[#0D7A55] transition-colors"
+						>
+							{t.footer.disRoadmap}
+						</a>
+					</li>
+					<li>
+						<a
+							href="https://github.com/orgs/PakaiWA/discussions/categories/ideas"
+							target="_blank"
+							rel="noreferrer"
+							class="hover:text-[#0D7A55] transition-colors"
+						>
+							{t.footer.disFeatures}
+						</a>
+					</li>
+					<li>
+						<a
+							href="https://github.com/orgs/PakaiWA/discussions/categories/q-a"
+							target="_blank"
+							rel="noreferrer"
+							class="hover:text-[#0D7A55] transition-colors"
+						>
+							{t.footer.disBugs}
+						</a>
+					</li>
 				</ul>
 			</div>
 
 			<div>
-				<h4 class="text-[13px] font-semibold text-[#111827] mb-3">Kontak &amp; Dukungan</h4>
+				<h4 class="text-[13px] font-semibold text-[#111827] mb-3">{t.footer.legalTitle}</h4>
+				<ul class="flex flex-col gap-2">
+					<li><a href="https://pakaiwa.web.id/docs/#introduction" class="hover:text-[#0D7A55] transition-colors font-medium text-[#0D7A55]">{t.footer.legDocs}</a></li>
+					<li><a href="/privacy" class="hover:text-[#0D7A55] transition-colors">{t.footer.legPrivacy}</a></li>
+					<li><a href="/terms" class="hover:text-[#0D7A55] transition-colors">{t.footer.legTerms}</a></li>
+					<li><a href="/anti-spam" class="hover:text-[#0D7A55] transition-colors">{t.footer.legSpam}</a></li>
+				</ul>
+			</div>
+
+			<div>
+				<h4 class="text-[13px] font-semibold text-[#111827] mb-3">{t.footer.contactTitle}</h4>
 				<ul class="flex flex-col gap-2">
 					<li>Email: <a href="mailto:founder@pakaiwa.web.id" class="text-[#0D7A55] hover:underline">founder@pakaiwa.web.id</a></li>
 					<li>Support: <a href="mailto:support@pakaiwa.web.id" class="text-[#0D7A55] hover:underline">support@pakaiwa.web.id</a></li>
@@ -1051,7 +1204,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 
 		<div class="pt-6 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#6B7280]">
 			<p>&copy; {new Date().getFullYear()} PakaiWA. Seluruh hak cipta dilindungi.</p>
-			<span>Developer-First HTTP WhatsApp Gateway &bull; High Reliability Architecture</span>
+			<span>{t.footer.tagline}</span>
 		</div>
 	</div>
 </footer>
