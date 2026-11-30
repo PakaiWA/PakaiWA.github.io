@@ -295,7 +295,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 </script>
 
 <svelte:head>
-	<title>PakaiWA | Developer-First HTTP WhatsApp Gateway & OTP Service</title>
+	<title>PakaiWA | HTTP WhatsApp Gateway</title>
 	<meta name="description" content="Kirim notifikasi WhatsApp transaksional & verifikasi OTP instan via REST API modern. Scan QR sekali, auto-reconnect, smart rate limiting anti-ban, dan tanpa biaya per pesan." />
 	<meta property="og:title" content="PakaiWA - Developer-First HTTP WhatsApp Gateway & OTP Service" />
 	<meta property="og:description" content="PakaiWA is a developer-first HTTP WhatsApp Gateway and high-reliability OTP delivery service. We provide a simple REST API and real-time webhook infrastructure." />
