@@ -332,7 +332,6 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					<span class="text-[10px] font-mono font-semibold bg-emerald-100 text-[#0D7A55] px-1.5 py-0.5 rounded leading-none">v1</span>
 				</a>
 				<a href="#comparison" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">Keunggulan</a>
-				<a href="#architecture" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">Arsitektur Cloud</a>
 				<a href="#pricing" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">Harga</a>
 				<a href="#faq" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-50 transition-colors">FAQ</a>
 			</div>
@@ -382,7 +381,6 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 				<span class="text-[10px] font-mono font-semibold bg-emerald-100 text-[#0D7A55] px-1.5 py-0.5 rounded">v1</span>
 			</a>
 			<a href="#comparison" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Keunggulan</a>
-			<a href="#architecture" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Arsitektur Cloud</a>
 			<a href="#pricing" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">Harga</a>
 			<a href="#faq" onclick={() => mobileMenuOpen = false} class="block px-3 py-2 rounded-lg text-[13.5px] font-medium text-slate-700 hover:bg-slate-50">FAQ</a>
 			<div class="pt-2">
@@ -403,12 +401,6 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 <section class="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28 bg-white border-b border-black/[0.06]">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="max-w-3xl mx-auto text-center">
-			<!-- Tag Badge -->
-			<span class="inline-flex items-center gap-1.5 rounded-full bg-[#ECF7F2] px-3.5 py-1 text-[12px] font-semibold text-[#0D7A55] mb-6">
-				<Sparkles class="w-3.5 h-3.5" />
-				Developer-First WhatsApp Gateway &bull; High Reliability
-			</span>
-
 			<!-- Main Heading -->
 			<h1 class="font-extrabold text-[2.35rem] sm:text-[3.25rem] lg:text-[3.75rem] tracking-[-0.035em] leading-[1.08] text-[#111827] mb-6">
 				HTTP WhatsApp API Gateway <br class="hidden sm:inline" />
@@ -746,96 +738,6 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 	</div>
 </section>
 
-<!-- Cloud Architecture Section -->
-<section id="architecture" class="py-16 md:py-24 bg-[#FAFAFB] border-b border-black/[0.06]">
-	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-			<div>
-				<span class="text-xs font-bold uppercase tracking-wider text-[#0D7A55]">High Availability Architecture</span>
-				<h2 class="text-2xl sm:text-3xl font-extrabold text-[#111827] mt-1 tracking-tight">
-					Infrastruktur Cloud Multi-Zona Terisolasi
-				</h2>
-				<p class="mt-4 text-[#6B7280] text-sm leading-relaxed">
-					PakaiWA beroperasi di atas kluster cloud multi-zona yang terisolasi dengan penanganan kegagalan otomatis (*auto-failover*). Menjamin privasi data dan ketersediaan layanan 24/7.
-				</p>
-
-				<div class="mt-8 space-y-4">
-					<div class="p-4 rounded-xl bg-white border border-black/[0.06] shadow-sm flex items-start gap-3">
-						<div class="p-2 rounded-lg bg-[#ECF7F2] text-[#0D7A55]">
-							<ShieldCheck class="w-5 h-5" />
-						</div>
-						<div>
-							<h4 class="text-sm font-bold text-[#111827]">Edge Protection &amp; Load Balancing</h4>
-							<p class="text-xs text-[#6B7280] mt-1">Proteksi DDoS, mitigasi bot OTP pumping fraud, dan TLS termination otomatis.</p>
-						</div>
-					</div>
-
-					<div class="p-4 rounded-xl bg-white border border-black/[0.06] shadow-sm flex items-start gap-3">
-						<div class="p-2 rounded-lg bg-[#ECF7F2] text-[#0D7A55]">
-							<Zap class="w-5 h-5" />
-						</div>
-						<div>
-							<h4 class="text-sm font-bold text-[#111827]">In-Memory Queue (Redis) &amp; Relational Store</h4>
-							<p class="text-xs text-[#6B7280] mt-1">Antrean pesan prioritas berlatensi &lt; 10ms untuk kode OTP, serta pencatatan audit log terstruktur.</p>
-						</div>
-					</div>
-
-					<div class="p-4 rounded-xl bg-white border border-black/[0.06] shadow-sm flex items-start gap-3">
-						<div class="p-2 rounded-lg bg-[#ECF7F2] text-[#0D7A55]">
-							<Cpu class="w-5 h-5" />
-						</div>
-						<div>
-							<h4 class="text-sm font-bold text-[#111827]">Stateless Containers &amp; Dedicated Workers</h4>
-							<p class="text-xs text-[#6B7280] mt-1">Komputasi elastis yang melakukan auto-scaling dinamis sesuai volume pengiriman pesan.</p>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- Topologi Flow Diagram -->
-			<div class="p-6 sm:p-8 rounded-[22px] bg-white border border-black/[0.08] shadow-sm">
-				<h3 class="text-sm font-bold text-[#111827] mb-5 flex items-center justify-between">
-					<span>Topologi Alur Data Pesan</span>
-					<span class="text-[11px] font-mono text-[#0D7A55] bg-[#ECF7F2] px-2 py-0.5 rounded font-bold">End-to-End</span>
-				</h3>
-
-				<div class="space-y-3 font-mono text-xs">
-					<div class="p-3 rounded-xl bg-[#FAFAFB] border border-black/[0.06] flex items-center justify-between">
-						<span class="text-[#374151] font-sans font-medium">1. Client / Merchant App</span>
-						<span class="text-[#0D7A55] font-bold">HTTPS POST /v1/otp</span>
-					</div>
-					<div class="flex justify-center text-[#9CA3AF]">↓</div>
-					<div class="p-3 rounded-xl bg-[#FAFAFB] border border-black/[0.06] flex items-center justify-between">
-						<span class="text-[#374151] font-sans font-medium">2. API Gateway &amp; WAF</span>
-						<span class="text-[#0D7A55] font-bold">Rate-Limit &amp; Anti-Bot</span>
-					</div>
-					<div class="flex justify-center text-[#9CA3AF]">↓</div>
-					<div class="p-3 rounded-xl bg-[#FAFAFB] border border-black/[0.06] flex items-center justify-between">
-						<span class="text-[#374151] font-sans font-medium">3. Load Balancer</span>
-						<span class="text-[#4B5563]">TLS Termination</span>
-					</div>
-					<div class="flex justify-center text-[#9CA3AF]">↓</div>
-					<div class="grid grid-cols-2 gap-2">
-						<div class="p-3 rounded-xl bg-[#FAFAFB] border border-black/[0.06] text-center">
-							<div class="font-bold text-[#111827] font-sans text-xs">Stateless Gateway</div>
-							<div class="text-[10px] text-[#6B7280]">Auto-Scaling API</div>
-						</div>
-						<div class="p-3 rounded-xl bg-[#FAFAFB] border border-black/[0.06] text-center">
-							<div class="font-bold text-[#111827] font-sans text-xs">Redis Cluster</div>
-							<div class="text-[10px] text-[#0D7A55] font-bold">Priority Queue</div>
-						</div>
-					</div>
-					<div class="flex justify-center text-[#9CA3AF]">↓</div>
-					<div class="p-3 rounded-xl bg-[#ECF7F2] border border-[#0D7A55]/30 flex items-center justify-between">
-						<span class="text-[#0D7A55] font-bold font-sans">4. User Device (WhatsApp)</span>
-						<span class="text-[#0D7A55] font-bold">&lt; 1.2s Terkirim ✅</span>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
-
 <!-- Pricing Section -->
 <section id="pricing" class="py-16 md:py-24 bg-white border-b border-black/[0.06]">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -849,9 +751,56 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 			</p>
 		</div>
 
-		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
+		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-7xl mx-auto">
+			<!-- FREE TIER -->
+			<div class="rounded-[22px] bg-white border border-black/[0.08] p-6 flex flex-col justify-between shadow-sm">
+				<div>
+					<div class="flex items-center justify-between mb-1">
+						<h3 class="font-bold text-lg text-[#111827]">FREE TIER</h3>
+						<span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">Gratis</span>
+					</div>
+					<p class="text-xs text-[#6B7280] mb-4">Uji coba developer &amp; integrasi lokal</p>
+					<div class="mb-6">
+						<span class="text-3xl font-extrabold text-[#111827]">Rp0</span>
+						<span class="text-xs text-[#6B7280]">/selamanya</span>
+					</div>
+
+					<div class="space-y-3 text-xs text-[#374151]">
+						<div class="flex items-center gap-2">
+							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
+							<span class="font-semibold text-[#111827]">100 Pesan / hari</span>
+						</div>
+						<div class="flex items-center gap-2">
+							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
+							<span>1 Nomor WhatsApp</span>
+						</div>
+						<div class="flex items-center gap-2">
+							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
+							<span>Akses REST API &amp; Webhook</span>
+						</div>
+						<div class="flex items-center gap-2">
+							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
+							<span>Auto-Reconnect Sesi</span>
+						</div>
+						<div class="flex items-center gap-2">
+							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
+							<span>Dukungan Komunitas Discord</span>
+						</div>
+					</div>
+				</div>
+
+				<a
+					href="https://wa.me/6281234567890?text=Halo%20PakaiWA,%20saya%20tertarik%20paket%20Free%20Tier"
+					target="_blank"
+					rel="noreferrer"
+					class="mt-8 inline-flex items-center justify-center rounded-full text-xs font-semibold bg-[#FAFAFB] border border-black/[0.08] text-[#111827] hover:bg-slate-100 h-11 px-5 transition-colors"
+				>
+					Mulai Gratis
+				</a>
+			</div>
+
 			<!-- STARTER PLAN -->
-			<div class="rounded-[22px] bg-white border border-black/[0.08] p-7 flex flex-col justify-between shadow-sm">
+			<div class="rounded-[22px] bg-white border border-black/[0.08] p-6 flex flex-col justify-between shadow-sm">
 				<div>
 					<h3 class="font-bold text-lg text-[#111827] mb-1">STARTER</h3>
 					<p class="text-xs text-[#6B7280] mb-4">Untuk startup &amp; pengujian awal</p>
@@ -863,7 +812,11 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 					<div class="space-y-3 text-xs text-[#374151]">
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>1 Nomor WhatsApp terkoneksi</span>
+							<span class="font-semibold text-[#111827]">500 Pesan / hari</span>
+						</div>
+						<div class="flex items-center gap-2">
+							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
+							<span>2 Nomor / Device WhatsApp berbeda</span>
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
@@ -875,11 +828,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 						</div>
 						<div class="flex items-center gap-2">
 							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Tanpa Biaya Per Pesan</span>
-						</div>
-						<div class="flex items-center gap-2">
-							<Check class="w-4 h-4 text-[#0D7A55] shrink-0" />
-							<span>Dukungan Komunitas Discord</span>
+							<span>Auto-Reconnect Sesi</span>
 						</div>
 					</div>
 				</div>
@@ -895,7 +844,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 			</div>
 
 			<!-- PRO PLAN -->
-			<div class="rounded-[22px] bg-white ring-2 ring-[#0D7A55] p-7 flex flex-col justify-between shadow-md relative">
+			<div class="rounded-[22px] bg-white ring-2 ring-[#0D7A55] p-6 flex flex-col justify-between shadow-md relative">
 				<span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#0D7A55] text-white text-[11px] font-bold uppercase tracking-wider">
 					Paling Populer
 				</span>
@@ -942,7 +891,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 			</div>
 
 			<!-- BUSINESS PLAN -->
-			<div class="rounded-[22px] bg-white border border-black/[0.08] p-7 flex flex-col justify-between shadow-sm">
+			<div class="rounded-[22px] bg-white border border-black/[0.08] p-6 flex flex-col justify-between shadow-sm">
 				<div>
 					<h3 class="font-bold text-lg text-[#111827] mb-1">BUSINESS</h3>
 					<p class="text-xs text-[#6B7280] mb-4">Untuk enterprise &amp; trafik tinggi</p>
@@ -1098,7 +1047,6 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 				<ul class="flex flex-col gap-2">
 					<li>Email: <a href="mailto:founder@pakaiwa.web.id" class="text-[#0D7A55] hover:underline">founder@pakaiwa.web.id</a></li>
 					<li>Support: <a href="mailto:support@pakaiwa.web.id" class="text-[#0D7A55] hover:underline">support@pakaiwa.web.id</a></li>
-					<li>WhatsApp: <a href="https://wa.me/6281234567890" target="_blank" rel="noreferrer" class="text-[#0D7A55] hover:underline">+62 812-3456-7890</a></li>
 					<li>Domain: <span class="text-[#374151]">pakaiwa.web.id</span></li>
 				</ul>
 			</div>
